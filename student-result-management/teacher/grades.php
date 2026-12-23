@@ -1,31 +1,107 @@
 <?php
-require_once "../includes/auth.php";
-require_role(["admin","teacher"]);
-$page_title="Grade Management"; $success=$error="";
-if($_SERVER["REQUEST_METHOD"]==="POST"){
- $student_id=(int)($_POST["student_id"]??0);$subject_id=(int)($_POST["subject_id"]??0);$marks_value=filter_var($_POST["marks"]??null,FILTER_VALIDATE_FLOAT);$comments=trim($_POST["comments"]??"");
- if(!$student_id||!$subject_id||$marks_value===false||$marks_value<0||$marks_value>100){$error="Please select a student and subject, then enter marks from 0 to 100.";}
- else{
-  $check=$conn->prepare("SELECT id FROM students WHERE id=?");$check->bind_param("i",$student_id);$check->execute();$student_exists=$check->get_result()->num_rows>0;
-  $check2=$conn->prepare("SELECT id FROM subjects WHERE id=?");$check2->bind_param("i",$subject_id);$check2->execute();$subject_exists=$check2->get_result()->num_rows>0;
-  if(!$student_exists||!$subject_exists)$error="The selected student or subject was not found.";
-  else{$stmt=$conn->prepare("INSERT INTO marks(student_id,subject_id,marks,comments) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE marks=VALUES(marks),comments=VALUES(comments)");$stmt->bind_param("iids",$student_id,$subject_id,$marks_value,$comments);if($stmt->execute())$success="Marks saved successfully. The student's result is now updated.";else $error="Could not save marks. Check your database and try again.";}
- }
+require_once '../includes/auth.php';
+require_role(['admin','teacher']);
+$page_title='Assessment & Grade Center';
+$success=$error='';
+
+// UIU course assessment: Mid 30 + Final 40 + best 3 of 4 CTs (20)
+// + Attendance (5) + Assignment (5) = 100 marks.
+function best_three_ct_average(array $scores): float {
+    rsort($scores, SORT_NUMERIC);
+    return count($scores) >= 3 ? array_sum(array_slice($scores,0,3))/3 : 0.0;
 }
-$students=$conn->query("SELECT s.id,s.student_id,u.name FROM students s LEFT JOIN users u ON u.id=s.user_id ORDER BY s.student_id");
-$subjects=$conn->query("SELECT id,subject_code,subject_name,credit FROM subjects ORDER BY subject_code");
-$rows=$conn->query("SELECT s.student_id,u.name student_name,sub.subject_code,sub.subject_name,m.marks,m.comments,m.id FROM marks m JOIN students s ON s.id=m.student_id LEFT JOIN users u ON u.id=s.user_id JOIN subjects sub ON sub.id=m.subject_id ORDER BY s.student_id,sub.subject_code");
-include "../includes/header.php";
+
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+    try {
+        $sid=(int)($_POST['student_id']??0);
+        $sub=(int)($_POST['subject_id']??0);
+        $semester=trim($_POST['semester']??'');
+        $comments=trim($_POST['comments']??'');
+        $mid=(float)($_POST['midterm']??-1);
+        $final=(float)($_POST['final']??-1);
+        $assignment=(float)($_POST['assignment']??-1);
+        $attended=(int)($_POST['attended_classes']??-1);
+        $cts=[];
+        foreach(['ct1','ct2','ct3','ct4'] as $ct) $cts[]=(float)($_POST[$ct]??-1);
+        if(!$sid||!$sub||$semester==='') throw new Exception('Choose a student, course and semester.');
+        if($mid<0||$mid>30) throw new Exception('Midterm must be between 0 and 30.');
+        if($final<0||$final>40) throw new Exception('Final must be between 0 and 40.');
+        if($assignment<0||$assignment>5) throw new Exception('Assignment must be between 0 and 5.');
+        if($attended<0||$attended>24) throw new Exception('Attended classes must be between 0 and 24.');
+        foreach($cts as $i=>$v) if($v<0||$v>20) throw new Exception('Each CT mark must be between 0 and 20.');
+        $ctContribution=best_three_ct_average($cts); // CT contribution out of 20.
+        $attendanceMark=($attended/24)*5;
+        $total=round($mid+$final+$ctContribution+$attendanceMark+$assignment,2);
+        $conn->begin_transaction();
+        $find=$conn->prepare('SELECT id,marks FROM marks WHERE student_id=? AND subject_id=? AND semester=?');
+        $find->bind_param('iis',$sid,$sub,$semester);$find->execute();$old=$find->get_result()->fetch_assoc();
+        $user=(int)$_SESSION['user_id'];
+        if($old){
+            $markId=(int)$old['id'];$oldMarks=(float)$old['marks'];
+            $up=$conn->prepare('UPDATE marks SET marks=?,comments=?,updated_by=? WHERE id=?');
+            $up->bind_param('dsii',$total,$comments,$user,$markId);$up->execute();
+            $hist=$conn->prepare('INSERT INTO grade_history(mark_id,old_marks,new_marks,changed_by) VALUES(?,?,?,?)');
+            $hist->bind_param('iddi',$markId,$oldMarks,$total,$user);$hist->execute();
+            $del=$conn->prepare('DELETE FROM mark_components WHERE mark_id=?');$del->bind_param('i',$markId);$del->execute();
+        } else {
+            $ins=$conn->prepare('INSERT INTO marks(student_id,subject_id,semester,marks,comments,updated_by) VALUES(?,?,?,?,?,?)');
+            $ins->bind_param('iisdsi',$sid,$sub,$semester,$total,$comments,$user);$ins->execute();$markId=$conn->insert_id;
+            $hist=$conn->prepare('INSERT INTO grade_history(mark_id,old_marks,new_marks,changed_by) VALUES(?,NULL,?,?)');
+            $hist->bind_param('idi',$markId,$total,$user);$hist->execute();
+        }
+        $parts=[
+            ['midterm','Midterm', $mid,30,30],
+            ['final','Final', $final,40,40],
+            ['quiz','CT 1',$cts[0],20,20],['quiz','CT 2',$cts[1],20,20],
+            ['quiz','CT 3',$cts[2],20,20],['quiz','CT 4',$cts[3],20,20],
+            ['assignment','Assignment',$assignment,5,5],
+            ['attendance','Attendance',$attended,24,5]
+        ];
+        $component=$conn->prepare('INSERT INTO mark_components(mark_id,component_type,component_name,score,max_score,weight) VALUES(?,?,?,?,?,?)');
+        foreach($parts as [$type,$name,$score,$max,$weight]){
+            $component->bind_param('issddd',$markId,$type,$name,$score,$max,$weight);$component->execute();
+        }
+        $conn->commit();
+        $success='Result saved: '.number_format($total,2).'/100. Best 3 CT average: '.number_format($ctContribution,2).'/20. Attendance: '.number_format($attendanceMark,2).'/5 ('.$attended.'/24 classes).';
+    } catch(Throwable $e) {
+        try{$conn->rollback();}catch(Throwable $ignored){}
+        $error=$e->getMessage();
+    }
+}
+$students=$conn->query('SELECT s.id,s.student_id,u.name FROM students s JOIN users u ON u.id=s.user_id ORDER BY s.student_id');
+$subjects=$conn->query('SELECT id,subject_code,subject_name,credit FROM subjects ORDER BY subject_code');
+$rows=$conn->query('SELECT m.id,s.student_id,u.name student_name,sub.subject_code,sub.subject_name,m.semester,m.marks,m.updated_at FROM marks m JOIN students s ON s.id=m.student_id JOIN users u ON u.id=s.user_id JOIN subjects sub ON sub.id=m.subject_id ORDER BY m.updated_at DESC LIMIT 100');
+include '../includes/header.php';
 ?>
-<div class="page-heading"><div><span class="eyebrow">TEACHER WORKSPACE</span><h1>Grade Management</h1><p class="muted">Enter marks, update existing scores and publish student results.</p></div><span class="heading-tag">✎&nbsp; Marks entry</span></div>
-<?php if($success):?><div class="alert success">✓&nbsp; <?=h($success)?></div><?php endif;?><?php if($error):?><div class="alert error">!&nbsp; <?=h($error)?></div><?php endif;?>
-<div class="grade-layout"><section class="panel grade-form-panel"><div class="panel-heading"><div class="panel-icon">＋</div><div><h2>Enter student marks</h2><p>Select the student and course for this result.</p></div></div>
-<?php if($students->num_rows===0||$subjects->num_rows===0):?><div class="alert error">No student or subject records found. Add student and subject records in phpMyAdmin before entering marks.</div><?php else:?>
-<form method="post" class="entry-form"><label for="student_id">Student</label><select id="student_id" name="student_id" required><option value="">Choose a student</option><?php while($s=$students->fetch_assoc()):?><option value="<?= (int)$s["id"] ?>"><?=h($s["student_id"]." — ".($s["name"]?:"Student name unavailable"))?></option><?php endwhile;?></select>
-<label for="subject_id">Subject</label><select id="subject_id" name="subject_id" required><option value="">Choose a subject</option><?php while($s=$subjects->fetch_assoc()):?><option value="<?= (int)$s["id"] ?>"><?=h($s["subject_code"]." — ".$s["subject_name"]." (".$s["credit"]." credits)")?></option><?php endwhile;?></select>
-<label for="marks">Marks <span class="label-note">(out of 100)</span></label><input id="marks" type="number" name="marks" min="0" max="100" step="0.01" placeholder="e.g. 85" required>
-<label for="comments">Teacher feedback <span class="label-note">(optional)</span></label><textarea id="comments" name="comments" rows="3" maxlength="1000" placeholder="Add a short note about performance..."></textarea>
-<button class="btn btn-primary submit-grade" type="submit">Save result&nbsp; →</button></form><?php endif;?></section>
-<aside class="grade-side"><div class="tip-card"><span class="tip-icon">✦</span><h3>How it works</h3><ol><li>Select a student account.</li><li>Choose the subject.</li><li>Enter marks from 0 to 100.</li><li>Save — GPA and grade update automatically.</li></ol></div><div class="scale-card"><h3>UIU grade scale</h3><div><span>90–100</span><b>A · 4.00</b></div><div><span>86–89</span><b>A− · 3.67</b></div><div><span>82–85</span><b>B+ · 3.33</b></div><div><span>78–81</span><b>B · 3.00</b></div><div><span>74–77</span><b>B− · 2.67</b></div><div><span>70–73</span><b>C+ · 2.33</b></div><div><span>66–69</span><b>C · 2.00</b></div><div><span>62–65</span><b>C− · 1.67</b></div><div><span>58–61</span><b>D+ · 1.33</b></div><div><span>55–57</span><b>D · 1.00</b></div><div><span>0–54</span><b>F · 0.00</b></div></div></aside></div>
-<section class="panel saved-panel"><div class="section-title inside-title"><div><span class="eyebrow">RESULT DATABASE</span><h2>Saved marks</h2><p class="muted">All marks entered by teachers are listed below.</p></div><span class="count-pill"><?=$rows->num_rows?> records</span></div><div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Student name</th><th>Subject</th><th>Marks</th><th>Feedback</th></tr></thead><tbody><?php if($rows->num_rows):while($r=$rows->fetch_assoc()):?><tr><td><strong><?=h($r["student_id"])?></strong></td><td><?=h($r["student_name"]??"—")?></td><td><span class="subject-code"><?=h($r["subject_code"])?></span> <?=h($r["subject_name"])?></td><td><span class="mark-value"><?=number_format((float)$r["marks"],2)?></span></td><td><?=h($r["comments"])?></td></tr><?php endwhile;else:?><tr><td colspan="5" class="empty">No marks entered yet. Use the form above to publish the first result.</td></tr><?php endif;?></tbody></table></div></section>
-<?php include "../includes/footer.php"; ?>
+<div class="page-heading"><div><span class="eyebrow">ACADEMIC CONTROL CENTER</span><h1>Assessment & Grade Center</h1><p class="muted">A complete 100-mark course assessment with automatic CT and attendance calculations.</p></div><span class="heading-tag">✦ UIU grading</span></div>
+<?php if($success):?><div class="alert success"><?=h($success)?></div><?php endif;?><?php if($error):?><div class="alert error"><?=h($error)?></div><?php endif;?>
+<section class="assessment-breakdown">
+ <div class="assessment-tile tile-mid"><span>Midterm</span><strong>30</strong><small>Marks</small></div>
+ <div class="assessment-tile tile-final"><span>Final</span><strong>40</strong><small>Marks</small></div>
+ <div class="assessment-tile tile-ct"><span>Best 3 of 4 CTs</span><strong>20</strong><small>Marks</small></div>
+ <div class="assessment-tile tile-att"><span>Attendance</span><strong>5</strong><small>Marks · 24 classes</small></div>
+ <div class="assessment-tile tile-assignment"><span>Assignment</span><strong>5</strong><small>Marks</small></div>
+</section>
+<section class="panel assessment-panel"><div class="panel-heading"><div class="panel-icon">✎</div><div><h2>Enter student assessment</h2><p>Enter each assessment score in its actual maximum marks. Total is calculated automatically.</p></div></div>
+<form method="post" class="entry-form assessment-form">
+ <div class="form-two"><div><label>Student</label><select name="student_id" required><option value="">Choose student</option><?php while($s=$students->fetch_assoc()):?><option value="<?=$s['id']?>"><?=h($s['student_id'].' — '.$s['name'])?></option><?php endwhile;?></select></div><div><label>Course</label><select name="subject_id" required><option value="">Choose course</option><?php while($s=$subjects->fetch_assoc()):?><option value="<?=$s['id']?>"><?=h($s['subject_code'].' — '.$s['subject_name'].' ('.$s['credit'].' credits)')?></option><?php endwhile;?></select></div></div>
+ <label>Trimester / semester</label><input name="semester" placeholder="e.g. Spring 2027" required>
+ <div class="assessment-input-grid">
+  <div class="assessment-input input-mid"><label>Midterm <span>/ 30</span></label><input type="number" name="midterm" min="0" max="30" step="0.01" required placeholder="0–30"></div>
+  <div class="assessment-input input-final"><label>Final <span>/ 40</span></label><input type="number" name="final" min="0" max="40" step="0.01" required placeholder="0–40"></div>
+  <div class="assessment-input input-ct"><label>CT 1 <span>/ 20</span></label><input type="number" name="ct1" min="0" max="20" step="0.01" required placeholder="0–20"></div>
+  <div class="assessment-input input-ct"><label>CT 2 <span>/ 20</span></label><input type="number" name="ct2" min="0" max="20" step="0.01" required placeholder="0–20"></div>
+  <div class="assessment-input input-ct"><label>CT 3 <span>/ 20</span></label><input type="number" name="ct3" min="0" max="20" step="0.01" required placeholder="0–20"></div>
+  <div class="assessment-input input-ct"><label>CT 4 <span>/ 20</span></label><input type="number" name="ct4" min="0" max="20" step="0.01" required placeholder="0–20"></div>
+  <div class="assessment-input input-att"><label>Classes attended <span>/ 24</span></label><input type="number" name="attended_classes" min="0" max="24" step="1" required placeholder="0–24"><small>Missed classes: <b id="missedClasses">24</b></small></div>
+  <div class="assessment-input input-assignment"><label>Assignment <span>/ 5</span></label><input type="number" name="assignment" min="0" max="5" step="0.01" required placeholder="0–5"></div>
+ </div>
+ <div class="live-total-card"><div><span>Live calculated result</span><small>Best 3 CTs + proportional attendance</small></div><strong><b id="liveTotal">0.00</b><small> / 100</small></strong></div>
+ <label>Teacher feedback (optional)</label><textarea name="comments" rows="2" maxlength="1000" placeholder="Add feedback for this student..."></textarea>
+ <button class="btn btn-primary" type="submit">Save assessment & publish result →</button>
+</form></section>
+<section class="panel saved-panel"><div class="section-title inside-title"><div><span class="eyebrow">LATEST RECORDS</span><h2>Recently saved results</h2></div><span class="heading-tag">Latest 100</span></div><div class="table-wrap"><table><thead><tr><th>Student ID</th><th>Name</th><th>Course</th><th>Semester</th><th>Total / 100</th><th>Updated</th></tr></thead><tbody><?php if($rows->num_rows):while($r=$rows->fetch_assoc()):?><tr><td><?=h($r['student_id'])?></td><td><?=h($r['student_name'])?></td><td><?=h($r['subject_code'].' '.$r['subject_name'])?></td><td><?=h($r['semester'])?></td><td><strong><?=number_format((float)$r['marks'],2)?></strong></td><td><?=h($r['updated_at'])?></td></tr><?php endwhile;else:?><tr><td colspan="6" class="empty">No assessment results have been saved yet.</td></tr><?php endif;?></tbody></table></div></section>
+<script>
+(()=>{const form=document.querySelector('.assessment-form');if(!form)return;const get=n=>Number(form.elements[n]?.value||0);const inputs=['midterm','final','ct1','ct2','ct3','ct4','attended_classes','assignment'];function update(){const cts=[get('ct1'),get('ct2'),get('ct3'),get('ct4')].sort((a,b)=>b-a);const ct=(cts[0]+cts[1]+cts[2])/3;const attendance=get('attended_classes')/24*5;const total=get('midterm')+get('final')+ct+attendance+get('assignment');document.getElementById('liveTotal').textContent=total.toFixed(2);document.getElementById('missedClasses').textContent=24-Math.min(24,get('attended_classes'));}inputs.forEach(n=>form.elements[n].addEventListener('input',update));update();})();
+</script>
+<?php include '../includes/footer.php';?>

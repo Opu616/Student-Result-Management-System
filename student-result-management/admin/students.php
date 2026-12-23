@@ -25,12 +25,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $name = trim($_POST["name"] ?? "");
             $email = strtolower(trim($_POST["email"] ?? ""));
             $student_id = trim($_POST["student_id"] ?? "");
+            if ($student_db_id === 0 && $student_id === "") { $student_id = student_id_auto($conn); }
             $department = trim($_POST["department"] ?? "");
             $semester = trim($_POST["semester"] ?? "");
             $password = $_POST["password"] ?? "";
 
             if ($name === "" || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
-                !valid_uiu_student_id($student_id) || $department === "" || $semester === "") {
+                ($student_id !== "" && !valid_uiu_student_id($student_id)) || $department === "" || $semester === "") {
                 $error = "Please complete all fields. UIU Student ID must contain exactly 9 digits.";
             } elseif ($student_db_id === 0 && strlen($password) < 8) {
                 $error = "For a new student, set a password with at least 8 characters.";
@@ -167,8 +168,8 @@ include "../includes/header.php";
     <input id="student-name" name="name" value="<?=h($edit_student["name"] ?? "")?>" placeholder="Student full name" required>
     <label for="student-email">Email address (login)</label>
     <input id="student-email" type="email" name="email" value="<?=h($edit_student["email"] ?? "")?>" placeholder="student@example.com" required>
-    <label for="uiu-id">UIU Student ID <span class="label-note">(9 digits)</span></label>
-    <input id="uiu-id" name="student_id" value="<?=h($edit_student["student_id"] ?? "")?>" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" minlength="9" placeholder="e.g. 011253188" required>
+    <label for="uiu-id">UIU Student ID <span class="label-note">(leave blank to auto-generate for new students)</span></label>
+    <input id="uiu-id" name="student_id" value="<?=h($edit_student["student_id"] ?? "")?>" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" minlength="9" placeholder="Auto-generated if left blank" <?= $edit_student ? "required" : "" ?>>
     <label for="department">Department</label>
     <input id="department" name="department" value="<?=h($edit_student["department"] ?? "")?>" placeholder="e.g. Computer Science and Engineering" required>
     <label for="semester">Current trimester / semester</label>
