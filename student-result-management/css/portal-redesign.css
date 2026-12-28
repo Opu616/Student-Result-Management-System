@@ -54,3 +54,25 @@ body.portal-body .btn-primary{background:linear-gradient(105deg,#6956d9,#9874e8)
  body.portal-body .student-hero-icon{margin:0!important;font-size:75px!important}
  body.portal-body .stats-grid{grid-template-columns:1fr!important}
 }
+
+/* Functional search and notification controls */
+body.portal-body .topbar-search{box-sizing:border-box!important;width:min(300px,27vw)!important;min-width:190px!important;padding:6px 10px!important;gap:8px!important}
+body.portal-body .topbar-search button{border:0!important;background:transparent!important;color:#7764d7!important;font-size:20px!important;cursor:pointer!important;padding:0 3px!important;line-height:1!important}
+body.portal-body .topbar-search input{width:100%!important;min-width:0!important;border:0!important;outline:0!important;background:transparent!important;color:#393653!important;font:500 11px 'DM Sans',sans-serif!important;padding:5px 0!important;box-shadow:none!important}
+body.portal-body .topbar-search input::placeholder{color:#aaa6bb!important}
+body.portal-body .notification-wrap{position:relative!important;display:flex!important;align-items:center!important}
+body.portal-body .notification-dot{position:relative!important;border:0!important;cursor:pointer!important;font-size:17px!important}
+.notification-indicator{position:absolute;right:7px;top:6px;width:6px;height:6px;border-radius:50%;background:#ed7da8;border:1px solid #fff}
+.notification-menu{position:absolute;right:0;top:48px;width:315px;max-width:calc(100vw - 30px);z-index:100;background:#fff;border:1px solid #ece9f6;border-radius:16px;box-shadow:0 18px 50px #30265c25;overflow:hidden;color:#302d50}
+.notification-menu[hidden]{display:none!important}
+.notification-heading{display:flex;justify-content:space-between;align-items:center;padding:15px 17px;border-bottom:1px solid #f0eef7}
+.notification-heading strong{font:800 12px Manrope,sans-serif}.notification-heading span{font-size:9px;color:#a19db4}
+.notification-item{display:flex;gap:11px;padding:12px 15px;border-bottom:1px solid #f4f2f8}
+.notification-item-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:10px;background:#eaf8f3;color:#27a889;font-weight:800}
+.notification-item strong{display:block;font-size:10px;color:#383452}.notification-item p{margin:4px 0;font-size:9px;color:#77738d}.notification-item small{font-size:8px;color:#aaa6ba}
+.notification-empty{text-align:center;padding:24px 18px}.notification-empty>span{font-size:25px;color:#8c7be0}.notification-empty strong{display:block;margin:7px 0;font-size:11px}.notification-empty p{font-size:9px;color:#9995ad;line-height:1.5}
+.notification-footer{display:block;padding:12px 16px;text-align:center;text-decoration:none;color:#705bd0;font-size:10px;font-weight:800;background:#faf9ff}
+.search-page-panel{max-width:920px}.search-page-form{display:flex;gap:10px}.search-page-form input{flex:1;min-width:0;border:1px solid #eae8f2;border-radius:11px;padding:13px 15px;background:#fbfaff;font:500 12px 'DM Sans',sans-serif;color:#343151}.search-page-form input:focus{outline:0;border-color:#a99ae9;box-shadow:0 0 0 3px #a99ae922}
+.search-empty{text-align:center;padding:55px 15px 35px}.search-empty>span{font-size:38px;color:#8d7cde}.search-empty h2{font:800 17px Manrope;color:#343151;margin:12px 0 7px}.search-empty p{font-size:10px;color:#9995ad}
+.search-results{display:flex;flex-direction:column;gap:8px}.search-result{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid #f0eef7;border-radius:13px;text-decoration:none;color:#393653;transition:.18s}.search-result:hover{background:#faf9ff;border-color:#ded8fa;transform:translateY(-1px)}.search-result-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:12px;background:#f0edff;color:#7866d8;font-size:20px}.search-result>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0}.search-result small{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:#9489cb;font-weight:800}.search-result strong{font-size:11px}.search-result em{font-style:normal;font-size:9px;color:#9995ad}.search-result>b{margin-left:auto;color:#8877d8}
+@media(max-width:760px){body.portal-body .topbar-search{width:42px!important;min-width:42px!important;padding:6px!important}body.portal-body .topbar-search input,body.portal-body .topbar-search kbd{display:none!important}.search-page-form{flex-direction:column}.search-page-form .btn{width:100%}.notification-menu{right:-45px}}

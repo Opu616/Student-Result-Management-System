@@ -11,7 +11,7 @@ if (empty($_SESSION["csrf_token"])) {
 $csrf = $_SESSION["csrf_token"];
 
 function valid_uiu_student_id(string $id): bool {
-    return (bool)preg_match('/^[0-9]{9}$/', $id);
+    return (bool)preg_match('/^[0-9]{9,10}$/', $id);
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -32,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             if ($name === "" || !filter_var($email, FILTER_VALIDATE_EMAIL) ||
                 ($student_id !== "" && !valid_uiu_student_id($student_id)) || $department === "" || $semester === "") {
-                $error = "Please complete all fields. UIU Student ID must contain exactly 9 digits.";
+                $error = "Please complete all fields. UIU Student ID must contain 9 or 10 digits.";
             } elseif ($student_db_id === 0 && strlen($password) < 8) {
                 $error = "For a new student, set a password with at least 8 characters.";
             } else {
@@ -169,7 +169,7 @@ include "../includes/header.php";
     <label for="student-email">Email address (login)</label>
     <input id="student-email" type="email" name="email" value="<?=h($edit_student["email"] ?? "")?>" placeholder="student@example.com" required>
     <label for="uiu-id">UIU Student ID <span class="label-note">(leave blank to auto-generate for new students)</span></label>
-    <input id="uiu-id" name="student_id" value="<?=h($edit_student["student_id"] ?? "")?>" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" minlength="9" placeholder="Auto-generated if left blank" <?= $edit_student ? "required" : "" ?>>
+    <input id="uiu-id" name="student_id" value="<?=h($edit_student["student_id"] ?? "")?>" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" minlength="9" placeholder="Auto-generated if left blank" <?= $edit_student ? "required" : "" ?>>
     <label for="department">Department</label>
     <input id="department" name="department" value="<?=h($edit_student["department"] ?? "")?>" placeholder="e.g. Computer Science and Engineering" required>
     <label for="semester">Current trimester / semester</label>
@@ -181,7 +181,7 @@ include "../includes/header.php";
   </form>
 </section>
 <aside class="student-admin-help">
-  <div class="tip-card"><span class="tip-icon">✦</span><h3>Student account setup</h3><ol><li>Enter the student's name and email.</li><li>Enter their 9-digit UIU Student ID.</li><li>Set department and current trimester.</li><li>Create the account. The student can then sign in.</li></ol></div>
+  <div class="tip-card"><span class="tip-icon">✦</span><h3>Student account setup</h3><ol><li>Enter the student's name and email.</li><li>Enter their 10-digit UIU Student ID (existing 9-digit IDs remain supported).</li><li>Set department and current trimester.</li><li>Create the account. The student can then sign in.</li></ol></div>
   <div class="admin-note"><strong>Student ID stays as entered</strong><p>Leading zeroes are preserved because the ID is stored as text, not a number. You can change it later using Edit.</p></div>
 </aside>
 </div>

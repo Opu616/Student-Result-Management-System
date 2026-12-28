@@ -1,0 +1,144 @@
+STUDENTHUB – UIU ACADEMIC PORTAL
+FEATURES & DEVELOPMENT CHECKLIST
+=================================
+
+PROJECT OVERVIEW
+----------------
+StudentHub is a PHP/MySQL-based academic result and student management portal
+with separate access for administrators, teachers, students and parents.
+
+1. USER ROLES & LOGIN
+---------------------
+[Implemented / intended project functionality]
+- Administrator account and dashboard.
+- Teacher account and dashboard.
+- Student account and dashboard.
+- Parent account and dashboard.
+- Login using registered email address.
+- Student login using a 9-digit Student ID.
+- Student login using a 10-digit Student ID.
+- Student ID login uses the student's existing account password.
+- Existing 9-digit Student IDs remain supported alongside 10-digit IDs.
+- Session-based access and role-specific pages.
+
+2. ADMIN MANAGEMENT
+-------------------
+- Admin dashboard.
+- Student management: add, view, edit and delete student records.
+- Teacher management: add and manage teacher accounts.
+- Staff directory.
+- Parent account management.
+- Parent-to-student account linking.
+- Course/subject management.
+- View academic information across the portal.
+
+3. TEACHER FUNCTIONS
+--------------------
+- Teacher account and dashboard.
+- Manage or enter student assessment information where permitted.
+- Work with academic results for assigned students/courses, depending on
+  the configured teacher permissions.
+
+4. STUDENT FUNCTIONS
+--------------------
+- Student dashboard.
+- View personal academic results.
+- View GPA and CGPA information/graphs where result data is available.
+- View course-wise result information.
+- View attendance information/graphs where attendance data is available.
+- Sign in using email or Student ID (9 or 10 digits).
+
+5. PARENT FUNCTIONS
+-------------------
+- Parent account.
+- Link a parent account to one or more student profiles.
+- View linked students' academic information, subject to permissions.
+- View linked students' results and attendance information where available.
+
+6. ASSESSMENT & GRADING STRUCTURE
+---------------------------------
+The configured assessment structure totals 100 marks:
+- Midterm: 30 marks.
+- Final: 40 marks.
+- Class Tests (CT): 20 marks.
+  * Four CTs are recorded.
+  * The best three CT scores are used.
+  * The selected scores are averaged/converted to the 20-mark CT component
+    according to the configured calculation.
+- Attendance: 5 marks.
+  * Course structure: 24 classes.
+  * Attendance component is calculated from attended classes out of 24.
+- Assignment: 5 marks.
+
+Total: 100 marks.
+
+7. GRAPHS & ACADEMIC ANALYTICS
+------------------------------
+- GPA graph.
+- CGPA graph.
+- Course/result comparison graph.
+- Attendance graph.
+- Role-based academic information for students, parents, teachers and admins,
+  subject to the access rules and available data.
+
+8. SEARCH & NOTIFICATIONS
+-------------------------
+- Global search interface.
+- Search for relevant student/academic records, including student IDs,
+  subjects and results, according to account permissions.
+- Notification interface/button.
+- Recent result-update notifications, as configured in the project.
+
+9. DESIGN & USER EXPERIENCE
+---------------------------
+- Campus Atlas visual identity with an isometric 3D campus illustration.
+- Jade, sage, terracotta and warm-gold original colour palette.
+- Glassmorphism panels, layered gradients and dimensional hover effects.
+- Responsive sidebar navigation and top navigation with user profile.
+- Responsive layouts for desktop and mobile screens.
+- Readable forms, tables, buttons and dashboard cards.
+
+10. NEW FEATURES ADDED IN THIS VERSION
+--------------------------------------
+- Light / Original mode and Dark mode switch.
+- Theme choice is saved in the browser and restored on later visits.
+- Theme switch is available on the login page and authenticated pages.
+- Dark theme includes separate colours for navigation, cards, forms, tables,
+  notifications, charts and the login panel.
+- Live filter for the academic results table (course, semester or grade).
+- Export the visible academic results table as a CSV file.
+- Print-friendly academic report layout.
+- GPA, result and attendance chart labels adapt to the selected theme.
+
+11. CURRENTLY PROPOSED / FUTURE FEATURES
+----------------------------------------
+These are planned recommendations, not confirmed as completed:
+- Full attendance management (class-by-class present/absent register).
+- Weekly class routine and timetable.
+- Assignment upload, submission and deadline management.
+- Downloadable PDF transcript/report card.
+- Teacher subject/course assignment management.
+- Parent notifications for results and attendance.
+- Admin-wide academic reports and export.
+- Password change and password reset workflow.
+- Announcement and notice board.
+- Semester/term management.
+- Exam schedule.
+- Course materials and file sharing.
+- Student profile photo and document management.
+- Audit log of important admin/teacher actions.
+- Email notifications.
+- Data backup and restore tools.
+
+IMPORTANT IMPLEMENTATION NOTES
+-------------------------------
+- This document describes the intended/current project feature set based on
+  the development work discussed.
+- A feature being listed does not mean it has been verified against the live
+  XAMPP/MySQL database.
+- PHP syntax checks and ZIP archive checks do not replace end-to-end testing.
+- Before production use, test each role, permissions, login, result calculations,
+  parent-student linking, search, notifications and database migrations.
+- Back up the database before applying any SQL migration.
+
+END OF DOCUMENT

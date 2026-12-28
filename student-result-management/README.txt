@@ -75,3 +75,25 @@ SECURITY NOTE
 The sample passwords are for local coursework testing only. Change them before
 using real personal data. The login page upgrades the supplied demo plain-text
 passwords to password hashes after a successful login.
+
+
+UPDATE — SEARCH, NOTIFICATIONS & 10-DIGIT STUDENT IDS
+
+- Header search now searches student profiles, subjects and accessible results based on the signed-in role.
+- Notification bell opens recent result updates from the last 7 days.
+- New student IDs can be 10 digits; existing 9-digit IDs remain accepted for backward compatibility.
+- New auto-generated IDs use 10 digits.
+
+For an EXISTING database, import database/student_id_10_digit_upgrade.sql in phpMyAdmin:
+1. Select the student_result_db database.
+2. Open Import and choose student_id_10_digit_upgrade.sql.
+3. Click Import. This changes the student_id column to VARCHAR(10) and preserves existing IDs.
+
+For a fresh database, database/schema.sql already uses VARCHAR(10).
+
+VISUAL UPDATE (2026-12-28)
+- Light transparent glassmorphism theme across authenticated portal pages.
+- Responsive Crystal Gateway login page with education-inspired CSS 3D motion.
+- Floating graduation cap, books, trophy, ambient glass orbs and gentle pointer depth.
+- Reduced-motion accessibility support and readability-first contrast.
+- Existing PHP authentication, database queries and academic calculations retained.
