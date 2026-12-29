@@ -24,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
          * resolves to the associated users account.
          */
         $stmt = $conn->prepare(
-            "SELECT u.id, u.name, u.email, u.password, u.role, u.session_version
+            "SELECT u.id, u.name, u.email, u.password, u.role
              FROM users AS u
              LEFT JOIN students AS s ON s.user_id = u.id
              WHERE u.email = ?
@@ -58,7 +58,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["user_id"] = (int)$user["id"];
                 $_SESSION["name"] = $user["name"];
                 $_SESSION["role"] = $user["role"];
-                $_SESSION["session_version"] = (int)$user["session_version"];
                 header("Location: dashboard.php");
                 exit;
             }
