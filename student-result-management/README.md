@@ -88,3 +88,8 @@ The student/parent result report includes semester GPA/CGPA, course result graph
 
 ## Login with a student ID
 Students can sign in using either their registered email address or the Student ID stored in the `students.student_id` field, together with the same account password. The login resolves the student ID to its linked `users` account. Admin, teacher and parent accounts continue to sign in with their registered email address. No database migration is required for this feature.
+
+DEVELOPER & CONTACT
+-------------------
+For more updates or contact, visit GitHub: https://github.com/Opu616
+Developer handle: Opu616

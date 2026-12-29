@@ -47,6 +47,7 @@ $initial = strtoupper(substr($name, 0, 1));
     <?php endif; ?>
   </nav>
   <div class="sidebar-bottom">
+    <a class="side-link" href="<?= $base_url ?>/change-password.php"><span class="side-icon">⌑</span><span>Change password</span></a>
     <div class="sidebar-help"><span>✦</span><strong>Stay on track</strong><small>Your academic journey, clearly organised.</small></div>
     <a class="side-logout" href="<?= $base_url ?>/logout.php"><span>↪</span> Sign out</a>
   </div>

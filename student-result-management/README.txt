@@ -97,3 +97,25 @@ VISUAL UPDATE (2026-12-28)
 - Floating graduation cap, books, trophy, ambient glass orbs and gentle pointer depth.
 - Reduced-motion accessibility support and readability-first contrast.
 - Existing PHP authentication, database queries and academic calculations retained.
+
+PASSWORD RECOVERY (GMAIL SMTP)
+1. Import database/password_reset_upgrade.sql in phpMyAdmin after selecting student_result_db.
+   If users.session_version already exists, remove/skip the first ALTER TABLE statement.
+2. Copy config/mail.local.example.php to config/mail.local.php.
+3. In config/mail.local.php, enter your Gmail address and its 16-character Google App Password.
+   Do not use your normal Gmail password. Enable Google 2-Step Verification first.
+4. Keep config/mail.local.php private. It is excluded by .gitignore.
+5. Confirm $appBaseUrl is http://localhost/student-result-management for this XAMPP folder.
+6. Open the login page and select Forgot password? Use the registered account email.
+7. The email contains a one-time reset link valid for 15 minutes.
+
+Password recovery is available to all four account roles through their registered email.
+Reset tokens are random, stored as SHA-256 hashes, expire after 15 minutes and are single-use.
+Requests are rate-limited, forms use CSRF tokens, passwords are hashed, and a password reset
+increments users.session_version to invalidate existing authenticated sessions.
+The reset log records requests and successful resets. Configure SMTP before testing delivery.
+
+DEVELOPER & CONTACT
+-------------------
+For more updates or contact, visit GitHub: https://github.com/Opu616
+Developer handle: Opu616

@@ -1,6 +1,6 @@
 <?php
 if(session_status()===PHP_SESSION_NONE)session_start();require_once __DIR__.'/../config/database.php';
-function require_login():void{if(empty($_SESSION['user_id'])){header('Location: /student-result-management/login.php');exit;}}
+function require_login():void{if(empty($_SESSION['user_id'])){header('Location: /student-result-management/login.php');exit;} $uid=(int)$_SESSION['user_id']; $q=$GLOBALS['conn']->prepare('SELECT session_version FROM users WHERE id=? LIMIT 1'); if(!$q){http_response_code(500);exit('Unable to validate session.');} $q->bind_param('i',$uid);$q->execute();$row=$q->get_result()->fetch_assoc(); if(!$row || (int)$row['session_version'] !== (int)($_SESSION['session_version'] ?? -1)){$_SESSION=[];if(ini_get('session.use_cookies')){$p=session_get_cookie_params();setcookie(session_name(),'',time()-42000,$p['path'],$p['domain'],$p['secure'],$p['httponly']);}session_destroy();header('Location: /student-result-management/login.php?session=expired');exit;}}
 function require_role(array $roles):void{require_login();if(!in_array($_SESSION['role']??'', $roles,true)){http_response_code(403);exit('Access denied.');}}
 function h($v):string{return htmlspecialchars((string)$v,ENT_QUOTES,'UTF-8');}
 function grade_from_marks(float $m):array{foreach([[90,'A',4],[86,'A-',3.67],[82,'B+',3.33],[78,'B',3],[74,'B-',2.67],[70,'C+',2.33],[66,'C',2],[62,'C-',1.67],[58,'D+',1.33],[55,'D',1]] as $g){if($m>=$g[0])return[$g[1],$g[2]];}return['F',0.0];}

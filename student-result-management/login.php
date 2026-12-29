@@ -24,7 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
          * resolves to the associated users account.
          */
         $stmt = $conn->prepare(
-            "SELECT u.id, u.name, u.email, u.password, u.role
+            "SELECT u.id, u.name, u.email, u.password, u.role, u.session_version
              FROM users AS u
              LEFT JOIN students AS s ON s.user_id = u.id
              WHERE u.email = ?
@@ -58,6 +58,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $_SESSION["user_id"] = (int)$user["id"];
                 $_SESSION["name"] = $user["name"];
                 $_SESSION["role"] = $user["role"];
+                $_SESSION["session_version"] = (int)$user["session_version"];
                 header("Location: dashboard.php");
                 exit;
             }
@@ -115,7 +116,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       <div class="login-input-wrap"><span>✉</span><input id="identifier" type="text" name="identifier" value="<?= htmlspecialchars($identifier, ENT_QUOTES, 'UTF-8') ?>" placeholder="Enter your email or student ID" autocomplete="username" required></div>
       <label for="password">Password</label>
       <div class="login-input-wrap"><span>⌑</span><input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password">◉</button></div>
-      <div class="forgot-password-row" style="display:flex;justify-content:flex-end;margin:-8px 0 16px;font-size:.9rem"><a href="forgot-password.php">Forgot password?</a></div>
+      <div class="forgot-password-row"><a href="forgot-password.php">Forgot password?</a></div>
       <button class="crystal-submit" type="submit"><span>Sign in to portal</span><b>→</b></button>
     </form>
     <div class="login-divider"><span></span><small>ACCESS FOR YOUR ROLE</small><span></span></div>
@@ -123,7 +124,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <p class="login-hint">Students may use their UIU Student ID or email. Other users should use their registered email.</p>
   </section>
 </main>
-<footer class="login-footer">© <?= date("Y") ?> StudentHub · UIU Academic Portal <span>Learn. Track. Achieve.</span></footer>
+<footer class="login-footer">© <?= date("Y") ?> StudentHub · UIU Academic Portal <span>Learn. Track. Achieve.</span><span class="developer-credit">For more updates or contact: <a href="https://github.com/Opu616" target="_blank" rel="noopener noreferrer">GitHub · Opu616</a></span></footer>
 <script>
 const themeButton=document.getElementById('themeToggle');
 const themeIcon=document.getElementById('themeIcon');

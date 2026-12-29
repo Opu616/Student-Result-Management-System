@@ -142,3 +142,17 @@ IMPORTANT IMPLEMENTATION NOTES
 - Back up the database before applying any SQL migration.
 
 END OF DOCUMENT
+
+PASSWORD & ACCOUNT SECURITY
+- Change password for Admin, Teacher, Student and Parent accounts while logged in.
+- Verify the current password before changing it.
+- Confirm new password and enforce minimum password requirements.
+- Forgot password recovery through registered email using Gmail SMTP.
+- Secure single-use reset links with 15-minute expiry.
+- Password reset requests are rate-limited.
+- Changing or resetting a password invalidates other active sessions.
+
+DEVELOPER & CONTACT
+-------------------
+For more updates or contact, visit GitHub: https://github.com/Opu616
+Developer handle: Opu616

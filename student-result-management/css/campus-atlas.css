@@ -65,3 +65,27 @@ body.dark-mode.crystal-login .login-brand,body.dark-mode.crystal-login .story-co
 body.dark-mode.crystal-login .login-glass-card{background:linear-gradient(140deg,#203638ed,#1a2b2ddd 55%,#332b2ddd)!important;border-color:#a9d2c333!important;box-shadow:0 30px 70px #0007,inset 0 1px #ffffff16!important}
 body.dark-mode.crystal-login .login-input-wrap{background:#142426!important;border-color:#54766c!important}body.dark-mode.crystal-login .login-input-wrap input{color:#e6f1ed!important}body.dark-mode.crystal-login .role-chips span{background:#294b47!important;border-color:#ffffff20!important;color:#e4efeb!important}
 .login-theme-toggle{position:fixed;z-index:20;right:24px;top:20px}
+
+/* Developer credit / project contact */
+.site-footer,.login-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;text-align:center}.developer-credit{font-size:12px;opacity:.9}.developer-credit a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}.developer-credit a:hover{opacity:.75}
+
+
+/* Login: keep password recovery directly beneath the password field. */
+.forgot-password-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 2px 16px;
+  line-height: 1.4;
+}
+.forgot-password-row a {
+  color: var(--atlas-accent, #24765e);
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.forgot-password-row a:hover,
+.forgot-password-row a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dark-mode .forgot-password-row a { color: #8ed8b8; }
